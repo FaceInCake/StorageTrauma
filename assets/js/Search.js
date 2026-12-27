@@ -2,6 +2,7 @@
 // Create search index
 var searchIndex = elasticlunr(function(){
     this.setRef("id");
+    this.addField("id");
     this.addField("name");
     this.addField("desc");
     this.addField("category");
