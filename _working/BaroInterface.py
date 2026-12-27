@@ -19,6 +19,10 @@ def maybe (obj :_PT|None) -> _PT|Nothing:
     "Returns a falsy `Nothing` object if `obj` is None, effectively working as the save-navigation operator"
     return Nothing() if obj is None else obj
 
+def is_empty (e:Element) -> bool:
+    "Variants use an empty element, ex: `<InventoryIcon />`, to remove the one they would inherit"
+    return len(e)==0 and not e.attrib
+
 class ContentPackage (NamedTuple):
     """Can be 'Vanilla' or any other mod package for example,
     every content package is basically a list of URIs to xml files that contain various resources.
@@ -319,9 +323,10 @@ class Item (NamedTuple):
                 if variantOf is None: return None
                 j = variantOf.find(target)
                 if j is None: j = variantOf.find(target.lower())
-                if j is None: return None
+                if j is None or is_empty(j): return None
                 j.set('__dir', variantOf.get('dir',''))
                 return j
+            if is_empty(i): return None
             if variantOf is not None:
                 j = variantOf.find(target)
                 if j is None: j = variantOf.find(target.lower())
@@ -369,7 +374,7 @@ class Item (NamedTuple):
             tags= [s.strip() for s in e_t.split(",")],
             priceInfo=Element_to_PricingInfo(e_p),
             deconsTo= Deconstructable.from_Element(fetch("Deconstruct")),
-            recipes= [r for r in [Recipe.from_Element(f) for f in e_f] if r is not None],
+            recipes= [r for r in [Recipe.from_Element(f) for f in e_f if not is_empty(f)] if r is not None],
             icon= InventoryIcon.from_Element(e_icon, maybe(e_icon).get('__dir') or dir, _ic),
             sprite= Sprite.from_Element(e_sprite, e_sprite.get('__dir') or dir, _sc)
         )
